@@ -1,6 +1,7 @@
 import { cookies, headers } from "next/headers";
 import { NextResponse } from "next/server";
 import { FIREBASE_SESSION_COOKIE_NAME, verifyFirebaseIdToken, } from "@/lib/firebase-server";
+import { hasActiveRole } from "@/lib/rbac-policy";
 const LEGACY_SESSION_COOKIE_NAME = "cc_session";
 export function clearSessionCookie(res) {
     res.cookies.set(LEGACY_SESSION_COOKIE_NAME, "", {
@@ -42,7 +43,7 @@ export async function requireFirebaseApiRoles(roles) {
     const { error, firebaseUser } = await requireFirebaseApiUser();
     if (error || !firebaseUser)
         return { error: error, firebaseUser: null };
-    if (!roles.includes(firebaseUser.role)) {
+    if (!hasActiveRole(firebaseUser, roles)) {
         return {
             error: NextResponse.json({ error: "Insufficient permissions for this action." }, { status: 403 }),
             firebaseUser: null,

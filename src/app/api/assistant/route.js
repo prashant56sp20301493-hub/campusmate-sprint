@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getVerifiedFirebaseUserFromRequest } from "@/lib/firebase-server";
+import { isAuthorizedForAssistant } from "@/lib/rbac-policy";
 import { checkAndRecordAssistantRateLimit, getRateLimitStatus, MAX_REQUESTS_PER_DAY, MAX_REQUESTS_PER_MINUTE, } from "@/lib/assistant-rate-limit";
 import { CampusmateAssistantError, getGeminiConfig, runCampusmateAssistant, } from "@/lib/gemini-assistant";
 const MAX_BODY_BYTES = 16_384;
@@ -20,16 +21,6 @@ const assistantRequestSchema = z.object({
         .optional()
         .default([]),
 });
-function isAuthorizedForAssistant(user) {
-    if (user.role === "ADMIN" || user.role === "FACULTY") {
-        return true;
-    }
-    if (user.role === "STUDENT" &&
-        (user.membershipStatus === "VERIFIED_STUDENT" || user.membershipStatus === "STAFF")) {
-        return true;
-    }
-    return false;
-}
 export async function GET(req) {
     const user = await getVerifiedFirebaseUserFromRequest(req);
     if (!user) {

@@ -1,5 +1,6 @@
 import { createRemoteJWKSet, decodeJwt, jwtVerify } from "jose";
 import { cookies } from "next/headers";
+import { resolveAuthoritativeMembership } from "./rbac-policy.js";
 export const FIREBASE_SESSION_COOKIE_NAME = "cm_firebase_token";
 const FIREBASE_JWKS = createRemoteJWKSet(new URL("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com"));
 function getFirebaseProjectId() {
@@ -100,27 +101,17 @@ export async function verifyFirebaseIdToken(idToken) {
         else if (dbUrl) {
             membershipEndpoint = `${dbUrl}/memberships/${encodeURIComponent(uid)}.json?auth=${encodeURIComponent(idToken)}`;
         }
-        if (membershipEndpoint && (role === "STUDENT" || role === "GUEST")) {
+        if (membershipEndpoint) {
             try {
                 const resp = await fetch(membershipEndpoint, {
                     cache: "no-store",
                     signal: AbortSignal.timeout(2500),
                 });
                 if (resp.ok) {
-                    const mem = (await resp.json());
-                    if (mem &&
-                        (mem.role === "ADMIN" || mem.role === "FACULTY" || mem.role === "STUDENT" || mem.role === "GUEST")) {
-                        role = mem.role;
-                        if (mem.membershipStatus === "VERIFIED_STUDENT" || mem.membershipStatus === "DEMO_APPROVED") {
-                            membershipStatus = "VERIFIED_STUDENT";
-                        }
-                        else if (mem.membershipStatus === "STAFF") {
-                            membershipStatus = "STAFF";
-                        }
-                        else if (mem.membershipStatus === "PENDING_ENROLLMENT") {
-                            membershipStatus = "PENDING_ENROLLMENT";
-                        }
-                    }
+                    const mem = await resp.json();
+                    const resolved = resolveAuthoritativeMembership(role, membershipStatus, mem);
+                    role = resolved.role;
+                    membershipStatus = resolved.membershipStatus;
                 }
             }
             catch {
