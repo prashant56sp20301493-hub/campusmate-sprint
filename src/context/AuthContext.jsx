@@ -4,6 +4,7 @@ import { browserLocalPersistence, browserSessionPersistence, createUserWithEmail
 import { firebaseAuth, googleAuthProvider } from "@/lib/firebase";
 import { createInitialMembership, createOrUpdateUserProfile, formatRtdbError, getUserProfileAndMembership, updateEditableUserProfile, } from "@/lib/rtdb-service";
 import { validateEmailInput, validatePasswordInput, validateSahyadriStudentEmail, validateStudentEnrollmentMatch, validateUsn, } from "@/lib/validators";
+import { resolveAuthoritativeMembership } from "@/lib/rbac-policy";
 const AuthContext = createContext(undefined);
 export function mapFirebaseAuthError(err) {
     const code = typeof err === "object" && err !== null && "code" in err
@@ -81,12 +82,14 @@ export function AuthProvider({ children }) {
         let role = "GUEST";
         let membershipStatus = "PENDING_ENROLLMENT";
         if (serverInfo?.role === "ADMIN" || serverInfo?.role === "FACULTY") {
-            role = serverInfo.role;
-            membershipStatus = "STAFF";
+            const resolved = resolveAuthoritativeMembership(serverInfo.role, serverInfo.membershipStatus || "STAFF", membership);
+            role = resolved.role;
+            membershipStatus = resolved.membershipStatus;
         }
         else if (membership) {
-            role = membership.role;
-            membershipStatus = membership.membershipStatus;
+            const resolved = resolveAuthoritativeMembership(membership.role, membership.membershipStatus, null);
+            role = resolved.role;
+            membershipStatus = resolved.membershipStatus;
         }
         else if (serverInfo?.role === "STUDENT") {
             role = "STUDENT";

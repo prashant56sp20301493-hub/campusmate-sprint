@@ -1,6 +1,7 @@
 import { get, onValue, orderByChild, push, query, ref, remove, runTransaction, set, update, equalTo, limitToLast, } from "firebase/database";
 import { firebaseDb } from "@/lib/firebase";
 import { validateAssistanceItemName } from "@/lib/validators";
+import { validateAdminMembershipUpdate } from "@/lib/rbac-policy";
 import { createSyntheticDemoDataset, createSyntheticFacultyAvailability, SYNTHETIC_BUILDINGS, SYNTHETIC_FACULTY, SYNTHETIC_FLOORS, SYNTHETIC_LABS, SYNTHETIC_NAV_EDGES, SYNTHETIC_NAV_NODES, SYNTHETIC_ROOMS, } from "@/lib/synthetic-campus-data";
 import { REAL_BUILDINGS, REAL_CAMPUS_CONFLICTS, REAL_DATA_SOURCE_DOC, REAL_DEPARTMENTS, REAL_FACULTY, REAL_FLOORS, REAL_LABS, REAL_NAV_EDGES, REAL_NAV_NODES, REAL_ROOMS, getRealCampusSummary, } from "@/lib/real-campus-data";
 function mapSnapshotRecord(val) {
@@ -109,7 +110,12 @@ export async function listAllUsersAndMemberships() {
         .sort((a, b) => b.membership.createdAt - a.membership.createdAt);
 }
 export async function adminUpdateMembership(actor, targetUid, patch) {
-    await update(ref(firebaseDb, `memberships/${targetUid}`), {
+    const validationError = validateAdminMembershipUpdate(actor, targetUid, patch);
+    if (validationError) {
+        throw new Error(validationError);
+    }
+    const cleanTargetUid = String(targetUid).trim();
+    await update(ref(firebaseDb, `memberships/${cleanTargetUid}`), {
         ...patch,
         approvedBy: actor.uid,
         updatedAt: Date.now(),
@@ -616,9 +622,12 @@ export async function adminUpdateFacultyRecord(actor, facultyId, patch) {
     });
 }
 export async function adminLinkFacultyUid(actor, facultyId, targetUid, facultyName, targetEmail) {
-    if (actor.role !== "ADMIN") {
-        throw new Error("Only an authorized Administrator can link faculty accounts.");
+    if (actor.role !== "ADMIN" || actor.membershipStatus === "SUSPENDED") {
+        throw new Error("Only an active Administrator can link faculty accounts.");
     }
+    const cleanFacultyId = String(facultyId || "").trim();
+    if (!cleanFacultyId)
+        throw new Error("Select a valid faculty directory record to link.");
     const cleanUid = String(targetUid || "").trim();
     if (!cleanUid)
         throw new Error("Select a valid Firebase user account to link.");

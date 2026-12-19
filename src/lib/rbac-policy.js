@@ -81,3 +81,45 @@ export function hasActiveRole(user, allowedRoles) {
   }
   return allowedRoles.includes(user.role);
 }
+
+/**
+ * Validate an administrator membership update request before writing to RTDB.
+ * Returns null if valid, or a safe error message if invalid or unauthorized.
+ */
+export function validateAdminMembershipUpdate(actor, targetUid, patch) {
+  if (!actor || actor.role !== "ADMIN" || actor.membershipStatus === "SUSPENDED") {
+    return "Only an active Administrator can modify user roles or membership status.";
+  }
+  const cleanTargetUid = String(targetUid ?? "").trim();
+  if (!cleanTargetUid) {
+    return "A valid target user UID is required.";
+  }
+  if (!patch || typeof patch !== "object" || Array.isArray(patch)) {
+    return "A valid membership update payload is required.";
+  }
+  if (patch.role !== undefined && !VALID_ROLES.has(patch.role)) {
+    return "Invalid role value supplied.";
+  }
+  if (
+    patch.membershipStatus !== undefined &&
+    !VALID_MEMBERSHIP_STATUSES.has(patch.membershipStatus)
+  ) {
+    return "Invalid membership status supplied.";
+  }
+  if (
+    actor.uid &&
+    actor.uid === cleanTargetUid &&
+    (patch.role && patch.role !== "ADMIN")
+  ) {
+    return "Administrators cannot demote their own active account.";
+  }
+  if (
+    actor.uid &&
+    actor.uid === cleanTargetUid &&
+    patch.membershipStatus === "SUSPENDED"
+  ) {
+    return "Administrators cannot suspend their own active account.";
+  }
+  return null;
+}
+

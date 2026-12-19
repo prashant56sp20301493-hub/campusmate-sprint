@@ -27,6 +27,22 @@ export function ProtectedRoute({ children, allowedRoles, }) {
     if (!user || !profile) {
         return null;
     }
+    if (profile.membershipStatus === "SUSPENDED") {
+        return (<div className="min-h-screen bg-[#f4f6fa] flex items-center justify-center p-6">
+        <div className="max-w-lg w-full bg-white rounded-3xl border border-rose-200 p-7 shadow-xs space-y-4 text-center">
+          <div className="mx-auto h-12 w-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center">
+            <ShieldAlert className="w-6 h-6"/>
+          </div>
+          <h1 className="text-xl font-bold text-[#0f274a]">Account Suspended</h1>
+          <p className="text-sm text-slate-600 leading-relaxed">
+            Your Campusmate account (<strong>{profile.email}</strong>) is currently suspended. Contact an authorized Administrator if you believe this is an error.
+          </p>
+          <button type="button" onClick={() => logout()} className="px-4 py-2.5 rounded-xl bg-[#0f274a] text-white text-sm font-semibold hover:bg-[#173869] transition">
+            Sign Out
+          </button>
+        </div>
+      </div>);
+    }
     if (allowedRoles && !allowedRoles.includes(profile.role)) {
         return (<div className="min-h-screen bg-[#f4f6fa] flex items-center justify-center p-6">
         <div className="max-w-md w-full bg-white rounded-3xl border border-rose-200 p-7 shadow-xs space-y-4 text-center">

@@ -3,6 +3,7 @@ import {
   hasActiveRole,
   isAuthorizedForAssistant,
   resolveAuthoritativeMembership,
+  validateAdminMembershipUpdate,
 } from "../src/lib/rbac-policy.js";
 
 let passed = 0;
@@ -103,6 +104,21 @@ run("hasActiveRole enforces role allowlist and rejects suspended accounts", () =
   assert.equal(hasActiveRole({ role: "ADMIN", membershipStatus: "SUSPENDED" }, ["ADMIN"]), false);
   assert.equal(hasActiveRole({ role: "FACULTY", membershipStatus: "SUSPENDED" }, ["FACULTY", "ADMIN"]), false);
   assert.equal(hasActiveRole(null, ["ADMIN"]), false);
+});
+
+run("validateAdminMembershipUpdate blocks unauthorized, invalid, and self-lockout mutations", () => {
+  const admin = { uid: "admin_1", role: "ADMIN", membershipStatus: "STAFF" };
+  const suspendedAdmin = { uid: "admin_2", role: "ADMIN", membershipStatus: "SUSPENDED" };
+  const student = { uid: "stu_1", role: "STUDENT", membershipStatus: "VERIFIED_STUDENT" };
+
+  assert.equal(validateAdminMembershipUpdate(admin, "stu_1", { role: "FACULTY", membershipStatus: "STAFF" }), null);
+  assert.ok(validateAdminMembershipUpdate(student, "stu_2", { role: "ADMIN" }));
+  assert.ok(validateAdminMembershipUpdate(suspendedAdmin, "stu_2", { role: "FACULTY" }));
+  assert.ok(validateAdminMembershipUpdate(admin, "", { role: "STUDENT" }));
+  assert.ok(validateAdminMembershipUpdate(admin, "stu_1", { role: "SUPERUSER" }));
+  assert.ok(validateAdminMembershipUpdate(admin, "stu_1", { membershipStatus: "HACKED" }));
+  assert.ok(validateAdminMembershipUpdate(admin, "admin_1", { role: "STUDENT" }));
+  assert.ok(validateAdminMembershipUpdate(admin, "admin_1", { membershipStatus: "SUSPENDED" }));
 });
 
 console.log(`\nRBAC server policy tests passed: ${passed}/${passed}`);
