@@ -96,10 +96,13 @@ Campusmate/
    ```
 6. Run the applicable local checks.
    ```powershell
+   npm run test:auth
+   npm run test:rbac
+   npm run test:rtdb
    npm run test:nav
    npm run test:campus
    npm run test:assistant
-   node tests/demo-isolation-and-roles.test.mjs
+   npm run test:demo
    npx --no-install firebase emulators:exec --project demo-campusmate --only database "npm run test:rules"
    ```
 
@@ -134,10 +137,10 @@ For browser prerequisites, asset constraints, actual check results and outstandi
 | Member | GitHub | Personal branch | Responsibility |
 | --- | --- | --- | --- |
 | Prashant | prashant56sp20301493-hub | `prashant` | Firebase, roles, RTDB, CI and final integration |
-| Nagaraj | NagarajPai21 | `nagaraj` | Navigation, maps, faculty, academic resources and interface |
+| Nagaraj M Pai | NagarajPai21 | `nagaraj` | Navigation, maps, faculty, academic resources and interface |
 | Kavan | Kavan111 | `kavan` | Gemini, LangChain, Open-Meteo, student workflows and regression |
 
-The authorized shared repository is [Campusmate](https://github.com/prashant56sp20301493-hub/Campusmate). Use personal branches for independent work and reviewed pull requests into `main`. Verified repository and Project links belong in the [execution status](docs/SPRINT-EXECUTION-STATUS.md). The [contribution guide](CONTRIBUTING.md) covers setup, verification and reviews.
+The authorized shared repository is [campusmate-sprint](https://github.com/prashant56sp20301493-hub/campusmate-sprint). Use personal branches for independent work and reviewed pull requests into `main`. Verified issue evidence lives under `docs/evidence/`. The [contribution guide](CONTRIBUTING.md) covers setup, verification and reviews.
 
 ---
 
