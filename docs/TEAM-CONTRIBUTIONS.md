@@ -8,7 +8,7 @@ Local Git records the original import as `d953196d3b5ab67c4785325ae42e56376a76c1
 
 | Member | GitHub | Personal branch | Issue allocation | Verified individual sprint commits and file changes |
 | --- | --- | --- | --- | --- |
-| Prashant | prashant56sp20301493-hub | `prashant` | [Issues #1–#7](https://github.com/prashant56sp20301493-hub/Campusmate/issues?q=is%3Aissue+assignee%3Aprashant56sp20301493-hub) | Owner-authorized assisted CI commit [fd0c6fb](https://github.com/prashant56sp20301493-hub/Campusmate/commit/fd0c6fb011b3840d89e5d078ef00fd6088d98695), recorded under the verified owner Git account. Added CI and clean-checkout campus validation. |
+| Prashant | prashant56sp20301493-hub | `prashant` | [Issues #1–#7](https://github.com/prashant56sp20301493-hub/Campusmate/issues?q=is%3Aissue+assignee%3Aprashant56sp20301493-hub) | Owner-authorized assisted [CI commit](https://github.com/prashant56sp20301493-hub/Campusmate/commit/fd0c6fb011b3840d89e5d078ef00fd6088d98695) and [documentation commit](https://github.com/prashant56sp20301493-hub/Campusmate/commit/2313308bd7b4f49a92f40cac51890b31c39be43a) recorded under the verified owner Git account and submitted in [PR #22](https://github.com/prashant56sp20301493-hub/Campusmate/pull/22). |
 | Nagaraj | NagarajPai21 | `nagaraj` | [Issues #8–#14](https://github.com/prashant56sp20301493-hub/Campusmate/issues?q=is%3Aissue+assignee%3ANagarajPai21) | Pending directly attributed work and Git evidence. |
 | Kavan | Kavan111 | `kavan` | [Issues #15–#21](https://github.com/prashant56sp20301493-hub/Campusmate/issues?q=is%3Aissue+assignee%3AKavan111) | Pending directly attributed work and Git evidence. |
 
