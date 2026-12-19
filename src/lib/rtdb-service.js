@@ -2,6 +2,7 @@ import { get, onValue, orderByChild, push, query, ref, remove, runTransaction, s
 import { firebaseDb } from "@/lib/firebase";
 import { validateAssistanceItemName } from "@/lib/validators";
 import { validateAdminMembershipUpdate } from "@/lib/rbac-policy";
+import { assertValidRecordKey, validateReminderCreate, validateReminderUpdate } from "@/lib/rtdb-validators";
 import { createSyntheticDemoDataset, createSyntheticFacultyAvailability, SYNTHETIC_BUILDINGS, SYNTHETIC_FACULTY, SYNTHETIC_FLOORS, SYNTHETIC_LABS, SYNTHETIC_NAV_EDGES, SYNTHETIC_NAV_NODES, SYNTHETIC_ROOMS, } from "@/lib/synthetic-campus-data";
 import { REAL_BUILDINGS, REAL_CAMPUS_CONFLICTS, REAL_DATA_SOURCE_DOC, REAL_DEPARTMENTS, REAL_FACULTY, REAL_FLOORS, REAL_LABS, REAL_NAV_EDGES, REAL_NAV_NODES, REAL_ROOMS, getRealCampusSummary, } from "@/lib/real-campus-data";
 function mapSnapshotRecord(val) {
@@ -145,19 +146,20 @@ export function subscribeUserReminders(uid, onData, onError) {
     }, onError);
 }
 export async function createReminder(uid, input) {
-    const listRef = ref(firebaseDb, `reminders/${uid}`);
+    const validated = validateReminderCreate(uid, input);
+    const listRef = ref(firebaseDb, `reminders/${validated.uid}`);
     const itemRef = push(listRef);
     const id = itemRef.key;
     const now = Date.now();
     const record = {
         id,
-        uid,
-        title: input.title.trim(),
-        subject: input.subject.trim(),
-        description: input.description?.trim() || null,
+        uid: validated.uid,
+        title: validated.title,
+        subject: validated.subject,
+        description: validated.description,
         category: input.category,
         priority: input.priority,
-        dueDate: new Date(input.dueDate).toISOString(),
+        dueDate: validated.dueDateIso,
         isCompleted: false,
         completedAt: null,
         isDemo: Boolean(input.isDemo),
@@ -168,17 +170,17 @@ export async function createReminder(uid, input) {
     return record;
 }
 export async function updateReminder(uid, reminderId, patch) {
+    const { uid: cleanUid, reminderId: cleanId, sanitized } = validateReminderUpdate(uid, reminderId, patch);
     const payload = {
-        ...patch,
+        ...sanitized,
         updatedAt: Date.now(),
     };
-    if (patch.isCompleted !== undefined) {
-        payload.completedAt = patch.isCompleted ? new Date().toISOString() : null;
-    }
-    await update(ref(firebaseDb, `reminders/${uid}/${reminderId}`), payload);
+    await update(ref(firebaseDb, `reminders/${cleanUid}/${cleanId}`), payload);
 }
 export async function deleteReminder(uid, reminderId) {
-    await remove(ref(firebaseDb, `reminders/${uid}/${reminderId}`));
+    const cleanUid = assertValidRecordKey(uid, "User UID");
+    const cleanId = assertValidRecordKey(reminderId, "Reminder ID");
+    await remove(ref(firebaseDb, `reminders/${cleanUid}/${cleanId}`));
 }
 // ---------------------------------------------------------------------------
 // 3. Academic Resources + Bookmarks + Faculty Approval
