@@ -1,0 +1,180 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "users": {
+      ".read": "auth != null && (auth.token.role === 'ADMIN' || root.child('memberships').child(auth.uid).child('role').val() === 'ADMIN')",
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || auth.token.role === 'ADMIN' || root.child('memberships').child(auth.uid).child('role').val() === 'ADMIN')",
+        ".write": "auth != null && (auth.uid === $uid || auth.token.role === 'ADMIN' || root.child('memberships').child(auth.uid).child('role').val() === 'ADMIN')",
+        ".validate": "!newData.exists() || (newData.hasChildren(['uid', 'fullName', 'email', 'createdAt', 'updatedAt']) && newData.child('uid').val() === $uid && newData.child('fullName').isString() && newData.child('fullName').val().length >= 2 && newData.child('fullName').val().length <= 120 && newData.child('email').isString() && newData.child('email').val().length <= 160 && newData.child('createdAt').isNumber() && newData.child('updatedAt').isNumber())"
+      }
+    },
+
+    "memberships": {
+      ".read": "auth != null && (auth.token.role === 'ADMIN' || root.child('memberships').child(auth.uid).child('role').val() === 'ADMIN')",
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || auth.token.role === 'ADMIN' || root.child('memberships').child(auth.uid).child('role').val() === 'ADMIN')",
+        ".write": "auth != null && (auth.token.role === 'ADMIN' || root.child('memberships').child(auth.uid).child('role').val() === 'ADMIN' || (auth.uid === $uid && (!data.exists() || (data.child('membershipStatus').val() !== 'SUSPENDED' && data.child('isDemo').val() === newData.child('isDemo').val() && newData.child('createdAt').val() === data.child('createdAt').val() && ((!data.child('approvedBy').exists() && (!newData.child('approvedBy').exists() || newData.child('approvedBy').val() === null)) || newData.child('approvedBy').val() === data.child('approvedBy').val()) && (data.child('role').val() === newData.child('role').val() || (data.child('role').val() === 'GUEST' && data.child('membershipStatus').val() === 'PENDING_ENROLLMENT' && data.child('isDemo').val() === false && newData.child('role').val() === 'STUDENT' && newData.child('membershipStatus').val() === 'VERIFIED_STUDENT'))))))",
+        ".validate": "newData.hasChildren(['uid', 'email', 'role', 'membershipStatus', 'isDemo', 'createdAt', 'updatedAt']) && newData.child('uid').val() === $uid && newData.child('createdAt').isNumber() && newData.child('updatedAt').isNumber() && (auth.token.role === 'ADMIN' || root.child('memberships').child(auth.uid).child('role').val() === 'ADMIN' || ((!newData.child('approvedBy').exists() || newData.child('approvedBy').val() === null || (data.exists() && newData.child('approvedBy').val() === data.child('approvedBy').val())) && ((newData.child('isDemo').val() === false && newData.child('role').val() === 'STUDENT' && ((newData.child('membershipStatus').val() === 'VERIFIED_STUDENT' && auth.token.email_verified === true && auth.token.email === newData.child('email').val() && newData.child('email').val().endsWith('@sahyadri.edu.in') && newData.child('usn').isString() && newData.child('usn').val().matches(/^4SF[0-9]{2}[A-Z]{2,4}[0-9]{3}$/)) || (newData.child('membershipStatus').val() === 'PENDING_ENROLLMENT' && (!data.exists() || data.child('membershipStatus').val() === 'PENDING_ENROLLMENT')))) || (newData.child('isDemo').isBoolean() && newData.child('role').val() === 'GUEST' && newData.child('membershipStatus').val() === 'PENDING_ENROLLMENT'))))"
+      }
+    },
+
+    "reminders": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && (auth.token.role === 'ADMIN' || auth.token.role === 'FACULTY' || root.child('memberships').child(auth.uid).child('membershipStatus').val() === 'VERIFIED_STUDENT' || root.child('memberships').child(auth.uid).child('membershipStatus').val() === 'DEMO_APPROVED' || root.child('memberships').child(auth.uid).child('membershipStatus').val() === 'STAFF')",
+        ".indexOn": ["dueDate", "isCompleted"],
+        "$reminderId": {
+          ".validate": "!newData.exists() || (newData.hasChildren(['id', 'uid', 'title', 'subject', 'category', 'priority', 'dueDate', 'isCompleted']) && newData.child('uid').val() === $uid && newData.child('title').isString() && newData.child('title').val().length >= 2 && newData.child('title').val().length <= 160 && newData.child('subject').isString() && newData.child('subject').val().length <= 100 && newData.child('isCompleted').isBoolean())"
+        }
+      }
+    },
+
+    "resources": {
+      ".read": "auth != null && (auth.token.role === 'ADMIN' || auth.token.role === 'FACULTY' || root.child('memberships').child(auth.uid).child('membershipStatus').val() === 'VERIFIED_STUDENT' || root.child('memberships').child(auth.uid).child('membershipStatus').val() === 'DEMO_APPROVED' || root.child('memberships').child(auth.uid).child('membershipStatus').val() === 'STAFF')",
+      ".indexOn": ["branch", "semester", "approvalStatus", "uploaderUid", "createdAt"],
+      "$resourceId": {
+        ".write": "auth != null && (auth.token.role === 'ADMIN' || auth.token.role === 'FACULTY' || root.child('memberships').child(auth.uid).child('role').val() === 'ADMIN' || root.child('memberships').child(auth.uid).child('role').val() === 'FACULTY' || ((root.child('memberships').child(auth.uid).child('membershipStatus').val() === 'VERIFIED_STUDENT' || root.child('memberships').child(auth.uid).child('membershipStatus').val() === 'DEMO_APPROVED') && ((!data.exists() && newData.child('uploaderUid').val() === auth.uid && newData.child('approvalStatus').val() === 'PENDING' && (!newData.child('downloads').exists() || newData.child('downloads').val() === 0)) || (data.exists() && data.child('uploaderUid').val() === auth.uid && (!newData.exists() || (newData.child('uploaderUid').val() === auth.uid && newData.child('approvalStatus').val() === data.child('approvalStatus').val() && ((!data.child('downloads').exists() && !newData.child('downloads').exists()) || newData.child('downloads').val() === data.child('downloads').val())))))))",
+        ".validate": "!newData.exists() || (newData.hasChildren(['id', 'title', 'branch', 'semester', 'subject', 'resourceType', 'fileUrl', 'uploaderUid', 'approvalStatus', 'createdAt']) && newData.child('title').isString() && newData.child('title').val().length >= 3 && newData.child('title').val().length <= 200 && newData.child('description').isString() && newData.child('description').val().length <= 2000 && newData.child('semester').isNumber() && newData.child('semester').val() >= 1 && newData.child('semester').val() <= 8 && newData.child('fileUrl').isString() && newData.child('fileUrl').val().length < 2048 && !newData.child('fileUrl').val().beginsWith('data:'))",
+        "downloads": {
+          ".write": "auth != null && (auth.token.role === 'ADMIN' || root.child('memberships').child(auth.uid).child('role').val() === 'ADMIN' || ((auth.token.role === 'FACULTY' || root.child('memberships').child(auth.uid).child('membershipStatus').val() === 'VERIFIED_STUDENT' || root.child('memberships').child(auth.uid).child('membershipStatus').val() === 'DEMO_APPROVED' || root.child('memberships').child(auth.uid).child('membershipStatus').val() === 'STAFF') && (!data.exists() ? newData.val() === 1 : newData.val() === data.val() + 1)))",
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        }
+      }
+    },
+
+    "userResources": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+
+    "announcements": {
+      ".read": "auth != null && (auth.token.role === 'ADMIN' || auth.token.role === 'FACULTY' || root.child('memberships').child(auth.uid).child('membershipStatus').val() === 'VERIFIED_STUDENT' || root.child('memberships').child(auth.uid).child('membershipStatus').val() === 'DEMO_APPROVED' || root.child('memberships').child(auth.uid).child('membershipStatus').val() === 'STAFF')",
+      ".indexOn": ["category", "publishedAt", "isPinned"],
+      "$announcementId": {
+        ".write": "auth != null && (auth.token.role === 'ADMIN' || auth.token.role === 'FACULTY' || root.child('memberships').child(auth.uid).child('role').val() === 'ADMIN' || root.child('memberships').child(auth.uid).child('role').val() === 'FACULTY')",
+        ".validate": "!newData.exists() || (newData.hasChildren(['id', 'title', 'content', 'category', 'authorUid', 'publishedAt']) && newData.child('title').isString() && newData.child('title').val().length >= 4 && newData.child('title').val().length <= 200 && newData.child('content').isString() && newData.child('content').val().length >= 10 && newData.child('content').val().length <= 5000 && (data.exists() || newData.child('authorUid').val() === auth.uid))"
+      }
+    },
+
+    "announcementReads": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+
+    "lostFound": {
+      ".read": "auth != null && (auth.token.role === 'ADMIN' || auth.token.role === 'FACULTY' || root.child('memberships').child(auth.uid).child('membershipStatus').val() === 'VERIFIED_STUDENT' || root.child('memberships').child(auth.uid).child('membershipStatus').val() === 'DEMO_APPROVED' || root.child('memberships').child(auth.uid).child('membershipStatus').val() === 'STAFF')",
+      ".indexOn": ["type", "category", "status", "reporterUid", "createdAt"],
+      "$itemId": {
+        ".write": "auth != null && (auth.token.role === 'ADMIN' || root.child('memberships').child(auth.uid).child('role').val() === 'ADMIN' || ((root.child('memberships').child(auth.uid).child('membershipStatus').val() === 'VERIFIED_STUDENT' || root.child('memberships').child(auth.uid).child('membershipStatus').val() === 'DEMO_APPROVED' || root.child('memberships').child(auth.uid).child('membershipStatus').val() === 'STAFF' || auth.token.role === 'FACULTY') && ((!data.exists() && newData.child('reporterUid').val() === auth.uid && newData.child('status').val() === 'OPEN') || (data.exists() && data.child('reporterUid').val() === auth.uid && (!newData.exists() || newData.child('reporterUid').val() === data.child('reporterUid').val())) || (data.exists() && newData.exists() && data.child('status').val() === 'OPEN' && newData.child('status').val() === 'CLAIM_PENDING' && data.child('reporterUid').val() !== auth.uid && newData.child('reporterUid').val() === data.child('reporterUid').val() && newData.child('title').val() === data.child('title').val() && newData.child('description').val() === data.child('description').val() && newData.child('type').val() === data.child('type').val() && newData.child('category').val() === data.child('category').val() && newData.child('locationName').val() === data.child('locationName').val()))))",
+        ".validate": "!newData.exists() || (newData.hasChildren(['id', 'reporterUid', 'type', 'title', 'category', 'description', 'locationName', 'status', 'createdAt']) && newData.child('title').isString() && newData.child('title').val().length >= 3 && newData.child('title').val().length <= 160 && newData.child('description').isString() && newData.child('description').val().length <= 2000 && (!newData.child('photoUrl').exists() || newData.child('photoUrl').val() === null || (newData.child('photoUrl').isString() && newData.child('photoUrl').val().length < 2048 && !newData.child('photoUrl').val().beginsWith('data:'))))"
+      }
+    },
+
+    "lostFoundClaims": {
+      "$itemId": {
+        ".read": "auth != null && (auth.token.role === 'ADMIN' || root.child('memberships').child(auth.uid).child('role').val() === 'ADMIN' || root.child('lostFound').child($itemId).child('reporterUid').val() === auth.uid)",
+        "$claimId": {
+          ".read": "auth != null && (auth.token.role === 'ADMIN' || root.child('memberships').child(auth.uid).child('role').val() === 'ADMIN' || root.child('lostFound').child($itemId).child('reporterUid').val() === auth.uid || data.child('claimantUid').val() === auth.uid)",
+          ".write": "auth != null && (auth.token.role === 'ADMIN' || root.child('memberships').child(auth.uid).child('role').val() === 'ADMIN' || ((root.child('memberships').child(auth.uid).child('membershipStatus').val() === 'VERIFIED_STUDENT' || root.child('memberships').child(auth.uid).child('membershipStatus').val() === 'DEMO_APPROVED' || root.child('memberships').child(auth.uid).child('membershipStatus').val() === 'STAFF' || auth.token.role === 'FACULTY') && ((!data.exists() && newData.child('claimantUid').val() === auth.uid && newData.child('status').val() === 'PENDING' && root.child('lostFound').child($itemId).exists() && root.child('lostFound').child($itemId).child('status').val() !== 'RECOVERED' && root.child('lostFound').child($itemId).child('reporterUid').val() !== auth.uid) || (data.exists() && root.child('lostFound').child($itemId).child('reporterUid').val() === auth.uid && newData.child('claimantUid').val() === data.child('claimantUid').val()))))",
+          ".validate": "!newData.exists() || (newData.hasChildren(['id', 'itemId', 'claimantUid', 'message', 'proofDetail', 'status', 'createdAt']) && newData.child('itemId').val() === $itemId && newData.child('message').isString() && newData.child('message').val().length >= 4 && newData.child('message').val().length <= 1000 && newData.child('proofDetail').isString() && newData.child('proofDetail').val().length >= 4 && newData.child('proofDetail').val().length <= 1000)"
+        }
+      }
+    },
+
+    "lostFoundClaimants": {
+      "$itemId": {
+        "$uid": {
+          ".read": "auth != null && (auth.uid === $uid || auth.token.role === 'ADMIN' || root.child('memberships').child(auth.uid).child('role').val() === 'ADMIN' || root.child('lostFound').child($itemId).child('reporterUid').val() === auth.uid)",
+          ".write": "auth != null && auth.uid === $uid && root.child('lostFound').child($itemId).exists() && root.child('lostFound').child($itemId).child('reporterUid').val() !== auth.uid && (auth.token.role === 'ADMIN' || auth.token.role === 'FACULTY' || root.child('memberships').child(auth.uid).child('membershipStatus').val() === 'VERIFIED_STUDENT' || root.child('memberships').child(auth.uid).child('membershipStatus').val() === 'DEMO_APPROVED' || root.child('memberships').child(auth.uid).child('membershipStatus').val() === 'STAFF') && newData.val() === true"
+        }
+      }
+    },
+
+    "campus": {
+      ".read": "auth != null && (auth.token.role === 'ADMIN' || auth.token.role === 'FACULTY' || root.child('memberships').child(auth.uid).child('membershipStatus').val() === 'VERIFIED_STUDENT' || root.child('memberships').child(auth.uid).child('membershipStatus').val() === 'DEMO_APPROVED' || root.child('memberships').child(auth.uid).child('membershipStatus').val() === 'STAFF')",
+      ".write": "auth != null && (auth.token.role === 'ADMIN' || root.child('memberships').child(auth.uid).child('role').val() === 'ADMIN')"
+    },
+
+    "faculty": {
+      ".read": "auth != null && (auth.token.role === 'ADMIN' || auth.token.role === 'FACULTY' || root.child('memberships').child(auth.uid).child('membershipStatus').val() === 'VERIFIED_STUDENT' || root.child('memberships').child(auth.uid).child('membershipStatus').val() === 'DEMO_APPROVED' || root.child('memberships').child(auth.uid).child('membershipStatus').val() === 'STAFF')",
+      ".indexOn": ["departmentCode", "linkedUid"],
+      "$facultyId": {
+        ".write": "auth != null && (auth.token.role === 'ADMIN' || root.child('memberships').child(auth.uid).child('role').val() === 'ADMIN')"
+      }
+    },
+
+    "facultyAvailability": {
+      ".read": "auth != null && (auth.token.role === 'ADMIN' || auth.token.role === 'FACULTY' || root.child('memberships').child(auth.uid).child('membershipStatus').val() === 'VERIFIED_STUDENT' || root.child('memberships').child(auth.uid).child('membershipStatus').val() === 'DEMO_APPROVED' || root.child('memberships').child(auth.uid).child('membershipStatus').val() === 'STAFF')",
+      "$facultyId": {
+        ".write": "auth != null && (auth.token.role === 'ADMIN' || root.child('memberships').child(auth.uid).child('role').val() === 'ADMIN' || (root.child('faculty').child($facultyId).child('linkedUid').val() === auth.uid && (auth.token.role === 'FACULTY' || root.child('memberships').child(auth.uid).child('role').val() === 'FACULTY')))",
+        ".validate": "!newData.exists() || (newData.hasChildren(['facultyId', 'status', 'isVisible', 'lastUpdatedAt', 'updatedByUid']) && newData.child('facultyId').val() === $facultyId && newData.child('updatedByUid').val() === auth.uid && newData.child('isVisible').isBoolean())"
+      }
+    },
+
+    "assistance": {
+      ".read": "auth != null && (auth.token.role === 'ADMIN' || auth.token.role === 'FACULTY' || root.child('memberships').child(auth.uid).child('membershipStatus').val() === 'VERIFIED_STUDENT' || root.child('memberships').child(auth.uid).child('membershipStatus').val() === 'DEMO_APPROVED' || root.child('memberships').child(auth.uid).child('membershipStatus').val() === 'STAFF')",
+      ".indexOn": ["status", "requesterUid", "helperUid", "createdAt"],
+      "$requestId": {
+        ".write": "auth != null && (auth.token.role === 'ADMIN' || root.child('memberships').child(auth.uid).child('role').val() === 'ADMIN' || ((root.child('memberships').child(auth.uid).child('membershipStatus').val() === 'VERIFIED_STUDENT' || root.child('memberships').child(auth.uid).child('membershipStatus').val() === 'DEMO_APPROVED') && ((!data.exists() && newData.child('requesterUid').val() === auth.uid && newData.child('status').val() === 'OPEN' && !newData.child('helperUid').exists()) || (data.exists() && data.child('requesterUid').val() === auth.uid && (!newData.exists() ? data.child('status').val() === 'OPEN' : (newData.child('requesterUid').val() === auth.uid && ((data.child('status').val() === 'OPEN' && !data.child('helperUid').exists() && !newData.child('helperUid').exists() && (newData.child('status').val() === 'OPEN' || newData.child('status').val() === 'CANCELLED')) || (data.child('helperUid').exists() && newData.child('helperUid').val() === data.child('helperUid').val() && (newData.child('status').val() === data.child('status').val() || (data.child('status').val() === 'READY_FOR_COLLECTION' && newData.child('status').val() === 'COMPLETED') || (data.child('status').val() === 'ACCEPTED' && newData.child('status').val() === 'CANCELLED') || newData.child('status').val() === 'ISSUE_REPORTED')))))) || (data.exists() && data.child('status').val() === 'OPEN' && !data.child('helperUid').exists() && newData.child('status').val() === 'ACCEPTED' && newData.child('helperUid').val() === auth.uid && data.child('requesterUid').val() !== auth.uid && newData.child('requesterUid').val() === data.child('requesterUid').val()) || (data.exists() && data.child('helperUid').val() === auth.uid && newData.exists() && newData.child('helperUid').val() === auth.uid && newData.child('requesterUid').val() === data.child('requesterUid').val() && newData.child('helperUid').val() !== newData.child('requesterUid').val() && (newData.child('status').val() === data.child('status').val() || newData.child('status').val() === 'IN_PROGRESS' || newData.child('status').val() === 'PURCHASED' || newData.child('status').val() === 'READY_FOR_COLLECTION' || newData.child('status').val() === 'ISSUE_REPORTED')))))",
+        ".validate": "!newData.exists() || (newData.hasChildren(['id', 'requesterUid', 'itemName', 'description', 'collectionPoint', 'status', 'quantity', 'createdAt']) && newData.child('itemName').isString() && newData.child('itemName').val().length >= 2 && newData.child('itemName').val().length <= 160 && newData.child('description').isString() && newData.child('description').val().length <= 2000 && newData.child('quantity').isNumber() && newData.child('quantity').val() >= 1 && newData.child('quantity').val() <= 25)"
+      }
+    },
+
+    "messages": {
+      "$conversationId": {
+        ".read": "auth != null && (auth.token.role === 'ADMIN' || root.child('memberships').child(auth.uid).child('role').val() === 'ADMIN' || ($conversationId.beginsWith('chat_ast_') && (root.child('assistance').child($conversationId.replace('chat_ast_', '')).child('requesterUid').val() === auth.uid || root.child('assistance').child($conversationId.replace('chat_ast_', '')).child('helperUid').val() === auth.uid)) || ($conversationId.beginsWith('chat_lf_') && (root.child('lostFound').child($conversationId.replace('chat_lf_', '')).child('reporterUid').val() === auth.uid || root.child('lostFoundClaimants').child($conversationId.replace('chat_lf_', '')).child(auth.uid).val() === true)))",
+        "$messageId": {
+          ".write": "auth != null && !data.exists() && (auth.token.role === 'ADMIN' || root.child('memberships').child(auth.uid).child('role').val() === 'ADMIN' || ($conversationId.beginsWith('chat_ast_') && (root.child('assistance').child($conversationId.replace('chat_ast_', '')).child('requesterUid').val() === auth.uid || root.child('assistance').child($conversationId.replace('chat_ast_', '')).child('helperUid').val() === auth.uid)) || ($conversationId.beginsWith('chat_lf_') && (root.child('lostFound').child($conversationId.replace('chat_lf_', '')).child('reporterUid').val() === auth.uid || root.child('lostFoundClaimants').child($conversationId.replace('chat_lf_', '')).child(auth.uid).val() === true))) && newData.child('senderUid').val() === auth.uid",
+          ".validate": "newData.hasChildren(['id', 'conversationId', 'senderUid', 'senderName', 'body', 'createdAt']) && newData.child('conversationId').val() === $conversationId && newData.child('body').isString() && newData.child('body').val().length >= 1 && newData.child('body').val().length <= 2000"
+        }
+      }
+    },
+
+    "corrections": {
+      ".read": "auth != null && (auth.token.role === 'ADMIN' || auth.token.role === 'FACULTY' || root.child('memberships').child(auth.uid).child('role').val() === 'ADMIN' || root.child('memberships').child(auth.uid).child('role').val() === 'FACULTY')",
+      ".indexOn": ["reporterUid", "status", "targetType"],
+      "$reportId": {
+        ".read": "auth != null && (data.child('reporterUid').val() === auth.uid || auth.token.role === 'ADMIN' || auth.token.role === 'FACULTY' || root.child('memberships').child(auth.uid).child('role').val() === 'ADMIN' || root.child('memberships').child(auth.uid).child('role').val() === 'FACULTY')",
+        ".write": "auth != null && (auth.token.role === 'ADMIN' || auth.token.role === 'FACULTY' || root.child('memberships').child(auth.uid).child('role').val() === 'ADMIN' || root.child('memberships').child(auth.uid).child('role').val() === 'FACULTY' || (!data.exists() && (root.child('memberships').child(auth.uid).child('membershipStatus').val() === 'VERIFIED_STUDENT' || root.child('memberships').child(auth.uid).child('membershipStatus').val() === 'DEMO_APPROVED') && newData.child('reporterUid').val() === auth.uid && newData.child('status').val() === 'OPEN'))",
+        ".validate": "!newData.exists() || (newData.hasChildren(['id', 'reporterUid', 'targetType', 'targetId', 'targetLabel', 'description', 'status', 'submittedAt']) && newData.child('description').isString() && newData.child('description').val().length >= 5 && newData.child('description').val().length <= 2000)"
+      }
+    },
+
+    "moderation": {
+      ".read": "auth != null && (auth.token.role === 'ADMIN' || root.child('memberships').child(auth.uid).child('role').val() === 'ADMIN')",
+      ".indexOn": ["status", "targetType"],
+      "$reportId": {
+        ".read": "auth != null && (data.child('reporterUid').val() === auth.uid || auth.token.role === 'ADMIN' || root.child('memberships').child(auth.uid).child('role').val() === 'ADMIN')",
+        ".write": "auth != null && (auth.token.role === 'ADMIN' || root.child('memberships').child(auth.uid).child('role').val() === 'ADMIN' || (!data.exists() && (root.child('memberships').child(auth.uid).child('membershipStatus').val() === 'VERIFIED_STUDENT' || root.child('memberships').child(auth.uid).child('membershipStatus').val() === 'DEMO_APPROVED' || root.child('memberships').child(auth.uid).child('membershipStatus').val() === 'STAFF' || auth.token.role === 'FACULTY') && newData.child('reporterUid').val() === auth.uid && newData.child('status').val() === 'OPEN'))",
+        ".validate": "!newData.exists() || (newData.hasChildren(['id', 'reporterUid', 'targetType', 'targetId', 'reason', 'status', 'createdAt']) && newData.child('reason').isString() && newData.child('reason').val().length >= 3 && newData.child('reason').val().length <= 500)"
+      }
+    },
+
+    "notifications": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".indexOn": ["createdAt", "isRead"],
+        "$notificationId": {
+          ".write": "auth != null && (auth.uid === $uid || auth.token.role === 'ADMIN' || auth.token.role === 'FACULTY' || root.child('memberships').child(auth.uid).child('role').val() === 'ADMIN' || root.child('memberships').child(auth.uid).child('role').val() === 'FACULTY' || (!data.exists() && (root.child('memberships').child(auth.uid).child('membershipStatus').val() === 'VERIFIED_STUDENT' || root.child('memberships').child(auth.uid).child('membershipStatus').val() === 'DEMO_APPROVED') && newData.child('uid').val() === $uid))",
+          ".validate": "!newData.exists() || (newData.hasChildren(['id', 'uid', 'title', 'message', 'type', 'isRead', 'createdAt']) && newData.child('uid').val() === $uid && newData.child('title').isString() && newData.child('title').val().length <= 160 && newData.child('message').isString() && newData.child('message').val().length <= 500 && newData.child('isRead').isBoolean() && newData.child('createdAt').isNumber())"
+        }
+      }
+    },
+
+    "auditLogs": {
+      ".read": "auth != null && (auth.token.role === 'ADMIN' || root.child('memberships').child(auth.uid).child('role').val() === 'ADMIN')",
+      ".indexOn": ["createdAt", "entityType"],
+      "$logId": {
+        ".write": "auth != null && !data.exists() && (auth.token.role === 'ADMIN' || auth.token.role === 'FACULTY' || root.child('memberships').child(auth.uid).child('role').val() === 'ADMIN' || root.child('memberships').child(auth.uid).child('role').val() === 'FACULTY') && newData.child('actorUid').val() === auth.uid",
+        ".validate": "newData.hasChildren(['id', 'actorUid', 'actorName', 'actorRole', 'action', 'entityType', 'entityId', 'summary', 'createdAt'])"
+      }
+    }
+  }
+}

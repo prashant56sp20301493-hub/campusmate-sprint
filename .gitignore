@@ -1,0 +1,54 @@
+# Dependencies
+node_modules/
+
+# Next.js & Build Outputs
+.next/
+.next-e2e/
+.next-demo-*/
+out/
+dist/
+.dist/
+*.tsbuildinfo
+next-env.d.ts
+.vercel/
+
+# Environment Variables & Secrets (allow .env.example)
+.env
+.env.*
+!.env.example
+*service-account*.json
+*firebase-adminsdk*.json
+*.pem
+*.key
+credentials*.json
+
+# Nested Legacy Project & Unused Legacy DB Schema (preserved locally, never tracked here)
+campusmate/
+prisma/
+.campusmate-private/
+
+# Private Storage, Database Dumps & Backups
+storage/
+*.sql
+*.sql.gz
+*.dump
+*.bak
+backups/
+
+# Institutional Source Assets & Unapproved Screenshots
+source-assets/
+presentation-assets/
+public/campus/facilities/
+public/campus/floors/
+public/campus/master-plan.jpg
+public/campus/sahyadri-hero.jpg
+
+# Logs & Temporary Files
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+.DS_Store
+Thumbs.db
+tmp/
+temp/
