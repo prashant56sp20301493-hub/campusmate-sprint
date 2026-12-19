@@ -170,7 +170,7 @@ export function FacultyClient({ user }) {
                 return false;
         }
         if (qLower &&
-            !`${f.fullName} ${f.designation} ${f.qualifications || ""} ${f.specialization || ""} ${f.departmentName} ${f.departmentCode}`
+            !`${f.fullName} ${f.designation} ${f.qualifications || ""} ${f.specialization || ""} ${f.departmentName} ${f.departmentCode} ${f.cabinNumber || ""} ${f.roomNumber || ""}`
                 .toLowerCase()
                 .includes(qLower)) {
             return false;
