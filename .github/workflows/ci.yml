@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   application:
     name: Application checks
@@ -24,11 +28,14 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
+      - run: npm run test:auth
+      - run: npm run test:rbac
+      - run: npm run test:rtdb
       - run: npm run test:nav
       - name: Validate campus data and image references
         run: npm run test:campus -- --without-private-assets
       - run: npm run test:assistant
-      - run: node tests/demo-isolation-and-roles.test.mjs
+      - run: npm run test:demo
       - name: Verify production build
         env:
           NEXT_TELEMETRY_DISABLED: '1'
