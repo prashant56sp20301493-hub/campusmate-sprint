@@ -38,10 +38,42 @@ backups/
 # Institutional Source Assets & Unapproved Screenshots
 source-assets/
 presentation-assets/
-public/campus/facilities/
-public/campus/floors/
-public/campus/master-plan.jpg
-public/campus/sahyadri-hero.jpg
+# Ignore unapproved/unreferenced campus assets by default; allow only the 33 approved Option 1 assets below
+public/campus/facilities/*
+public/campus/floors/*
+!public/campus/master-plan.jpg
+!public/campus/sahyadri-hero.jpg
+!public/campus/floors/ground-floor.jpg
+!public/campus/floors/first-floor.jpg
+!public/campus/floors/second-floor.jpg
+!public/campus/floors/third-floor.jpg
+!public/campus/floors/fourth-floor.jpg
+!public/campus/floors/fifth-floor.jpg
+!public/campus/facilities/food-court.jpg
+!public/campus/facilities/main-building.jpg
+!public/campus/facilities/mech-civil-block.jpg
+!public/campus/facilities/mech-tech-garage.jpg
+!public/campus/facilities/nethravathi-auditorium.jpg
+!public/campus/facilities/open-auditorium.jpg
+!public/campus/facilities/open-gym.jpg
+!public/campus/facilities/parking-area.jpg
+!public/campus/facilities/room-010-director-principal.jpg
+!public/campus/facilities/room-011-vice-principal.jpg
+!public/campus/facilities/room-012-health-centre.jpg
+!public/campus/facilities/room-023-stationery.jpg
+!public/campus/facilities/room-131-ece-dept.jpg
+!public/campus/facilities/room-213-physics-lab.jpg
+!public/campus/facilities/room-215-chemistry-lab.jpg
+!public/campus/facilities/room-227-ise-dept.jpg
+!public/campus/facilities/room-401a-coe-cybersecurity.jpg
+!public/campus/facilities/room-502-eng-graphics-lab.jpg
+!public/campus/facilities/room-505-bee-lab.jpg
+!public/campus/facilities/scsi-center.jpg
+!public/campus/facilities/security.jpg
+!public/campus/facilities/seminar-hall.jpg
+!public/campus/facilities/student-lounge-1.jpg
+!public/campus/facilities/student-lounge-2.jpg
+!public/campus/facilities/workshop.jpg
 
 # Logs & Temporary Files
 *.log
