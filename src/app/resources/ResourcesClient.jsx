@@ -312,7 +312,7 @@ export function ResourcesClient({ user }) {
                         {RESOURCE_TYPES.find((t) => t.value === res.resourceType)?.label ||
                         res.resourceType}
                       </span>
-                      <button type="button" onClick={() => handleBookmark(res.id)} aria-label="Toggle bookmark" className={`p-1.5 rounded-lg border transition ${isBookmarked
+                      <button type="button" onClick={() => handleBookmark(res.id)} aria-label="Toggle bookmark" aria-pressed={isBookmarked} className={`p-1.5 rounded-lg border transition ${isBookmarked
                         ? "bg-amber-50 border-amber-200 text-amber-600"
                         : "border-slate-200 text-slate-400 hover:text-slate-700"}`}>
                         <Bookmark className={`w-4 h-4 ${isBookmarked ? "fill-amber-500" : ""}`}/>
@@ -405,7 +405,7 @@ export function ResourcesClient({ user }) {
                   {previewItem.fileName} • {previewItem.subject}
                 </p>
               </div>
-              <button type="button" onClick={() => setPreviewItem(null)} className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100">
+              <button type="button" onClick={() => setPreviewItem(null)} aria-label="Close PDF preview" className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100">
                 <X className="w-5 h-5"/>
               </button>
             </div>
