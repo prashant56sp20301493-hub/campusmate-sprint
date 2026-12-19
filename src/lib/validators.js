@@ -1,3 +1,26 @@
+export function validateEmailInput(email) {
+    const normalized = String(email ?? "").trim().toLowerCase();
+    if (!normalized) {
+        return { valid: false, normalized, reason: "Email address is required." };
+    }
+    if (normalized.length > 160 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(normalized)) {
+        return { valid: false, normalized, reason: "Please enter a valid email address." };
+    }
+    return { valid: true, normalized };
+}
+export function validatePasswordInput(password, { minLength = 8, requireComplexity = false } = {}) {
+    const value = String(password ?? "");
+    if (!value) {
+        return { valid: false, reason: "Password is required." };
+    }
+    if (value.length < minLength) {
+        return { valid: false, reason: `Password must be at least ${minLength} characters long.` };
+    }
+    if (requireComplexity && (!/[A-Za-z]/.test(value) || !/\d/.test(value))) {
+        return { valid: false, reason: "Password must include at least one letter and one number." };
+    }
+    return { valid: true };
+}
 export const SAHYADRI_BRANCHES = [
     { code: "CS", name: "Computer Science & Engineering", aliases: ["cs", "cse"] },
     { code: "CA", name: "CSE (Artificial Intelligence & Machine Learning)", aliases: ["ca", "ai", "aiml"] },

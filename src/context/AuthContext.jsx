@@ -3,7 +3,7 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 import { browserLocalPersistence, browserSessionPersistence, createUserWithEmailAndPassword, EmailAuthProvider, onIdTokenChanged, reauthenticateWithCredential, reload, sendEmailVerification, sendPasswordResetEmail, setPersistence, signInWithEmailAndPassword, signInWithPopup, signOut, updatePassword, updateProfile, } from "firebase/auth";
 import { firebaseAuth, googleAuthProvider } from "@/lib/firebase";
 import { createInitialMembership, createOrUpdateUserProfile, formatRtdbError, getUserProfileAndMembership, updateEditableUserProfile, } from "@/lib/rtdb-service";
-import { validateSahyadriStudentEmail, validateStudentEnrollmentMatch, validateUsn, } from "@/lib/validators";
+import { validateEmailInput, validatePasswordInput, validateSahyadriStudentEmail, validateStudentEnrollmentMatch, validateUsn, } from "@/lib/validators";
 const AuthContext = createContext(undefined);
 export function mapFirebaseAuthError(err) {
     const code = typeof err === "object" && err !== null && "code" in err
@@ -11,12 +11,14 @@ export function mapFirebaseAuthError(err) {
         : "";
     switch (code) {
         case "auth/invalid-email":
+        case "auth/missing-email":
             return "Please enter a valid email address.";
         case "auth/user-disabled":
             return "This account has been disabled. Contact an administrator.";
         case "auth/user-not-found":
         case "auth/wrong-password":
         case "auth/invalid-credential":
+        case "auth/invalid-login-credentials":
             return "Invalid email or password. Please check your credentials and try again.";
         case "auth/email-already-in-use":
             return "An account with this email address already exists. Please sign in instead.";
@@ -26,8 +28,14 @@ export function mapFirebaseAuthError(err) {
             return "Too many unsuccessful attempts. Please wait a few minutes and try again.";
         case "auth/popup-closed-by-user":
             return "Google sign-in popup was closed before completion.";
+        case "auth/cancelled-popup-request":
+            return "Another Google sign-in prompt was already open. Please try again.";
         case "auth/popup-blocked":
             return "Your browser blocked the Google sign-in popup. Allow popups for localhost and retry.";
+        case "auth/account-exists-with-different-credential":
+            return "An account already exists with this email using a different sign-in method.";
+        case "auth/operation-not-allowed":
+            return "This sign-in method is not enabled in Firebase Authentication.";
         case "auth/unauthorized-domain":
             return "This domain is not authorized in Firebase Authentication settings.";
         case "auth/network-request-failed":
@@ -35,9 +43,6 @@ export function mapFirebaseAuthError(err) {
         case "auth/requires-recent-login":
             return "For security, please sign out and sign back in before performing this action.";
         default:
-            if (err instanceof Error && err.message) {
-                return err.message;
-            }
             return "Authentication failed. Please try again.";
     }
 }
@@ -250,8 +255,9 @@ export function AuthProvider({ children }) {
                 return { ok: false, verificationSent: false, error: msg };
             }
         }
-        if (payload.password.length < 8) {
-            const msg = "Password must be at least 8 characters long.";
+        const pwCheck = validatePasswordInput(payload.password, { minLength: 8, requireComplexity: true });
+        if (!pwCheck.valid) {
+            const msg = pwCheck.reason;
             setError(msg);
             return { ok: false, verificationSent: false, error: msg };
         }
@@ -320,9 +326,19 @@ export function AuthProvider({ children }) {
     }, [hydrateUserFromRtdb]);
     const loginWithEmail = useCallback(async (email, password, rememberSession = true) => {
         setError(null);
+        const emailCheck = validateEmailInput(email);
+        if (!emailCheck.valid) {
+            setError(emailCheck.reason);
+            return { ok: false, error: emailCheck.reason };
+        }
+        if (!password) {
+            const msg = "Password is required.";
+            setError(msg);
+            return { ok: false, error: msg };
+        }
         try {
             await setPersistence(firebaseAuth, rememberSession ? browserLocalPersistence : browserSessionPersistence);
-            const cred = await signInWithEmailAndPassword(firebaseAuth, email.trim().toLowerCase(), password);
+            const cred = await signInWithEmailAndPassword(firebaseAuth, emailCheck.normalized, password);
             const idToken = await cred.user.getIdToken(true);
             const serverUser = await syncServerSessionCookie(idToken);
             setUser(cred.user);
@@ -485,17 +501,24 @@ export function AuthProvider({ children }) {
     }, []);
     const resetPassword = useCallback(async (email) => {
         setError(null);
-        const cleaned = email.trim().toLowerCase();
-        if (!cleaned) {
-            const msg = "Please enter your account email address first.";
+        const emailCheck = validateEmailInput(email);
+        if (!emailCheck.valid) {
+            const msg = emailCheck.reason;
             setError(msg);
             return { ok: false, error: msg };
         }
         try {
-            await sendPasswordResetEmail(firebaseAuth, cleaned);
+            await sendPasswordResetEmail(firebaseAuth, emailCheck.normalized);
             return { ok: true };
         }
         catch (err) {
+            // Avoid leaking whether an account exists for the requested email address.
+            const code = typeof err === "object" && err !== null && "code" in err
+                ? String(err.code || "")
+                : "";
+            if (code === "auth/user-not-found") {
+                return { ok: true };
+            }
             const msg = mapFirebaseAuthError(err);
             setError(msg);
             return { ok: false, error: msg };

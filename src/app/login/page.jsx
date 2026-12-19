@@ -141,6 +141,7 @@ function LoginFormContent() {
 
   async function handleEmailLogin(e) {
     e.preventDefault();
+    if (busy) return;
     setError(null);
     setInfoMessage(null);
     setBusy(true);
@@ -159,6 +160,7 @@ function LoginFormContent() {
   }
 
   async function handleGoogleLogin() {
+    if (busy) return;
     setError(null);
     setInfoMessage(null);
     setBusy(true);
@@ -178,18 +180,19 @@ function LoginFormContent() {
 
   async function handlePasswordReset(e) {
     e.preventDefault();
+    if (busy) return;
     setError(null);
     setInfoMessage(null);
     setBusy(true);
     try {
-      const targetEmail = (resetEmail || email).trim();
+      const targetEmail = (resetEmail || email).trim().toLowerCase();
       const res = await resetPassword(targetEmail);
       if (!res.ok) {
         setError(res.error || "Unable to send password reset email.");
         return;
       }
       setInfoMessage(
-        `Password reset email sent to ${targetEmail}. Check your inbox (and spam folder) to set a new password.`
+        "If an account exists for that email address, a password reset link has been sent. Please check your inbox and spam folder."
       );
       setForgotMode(false);
     } finally {

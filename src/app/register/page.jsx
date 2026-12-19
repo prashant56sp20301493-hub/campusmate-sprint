@@ -30,6 +30,8 @@ export default function RegisterPage() {
     const isPendingGoogleUser = Boolean(user && profile && profile.membershipStatus === "PENDING_ENROLLMENT");
     async function handleSubmit(e) {
         e.preventDefault();
+        if (loading)
+            return;
         setError(null);
         setSuccessMsg(null);
         setLoading(true);
@@ -83,6 +85,8 @@ export default function RegisterPage() {
         }
     }
     async function handleGoogleContinue() {
+        if (loading)
+            return;
         setError(null);
         setSuccessMsg(null);
         setLoading(true);
