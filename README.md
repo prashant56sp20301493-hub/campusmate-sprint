@@ -1,7 +1,6 @@
 # Campusmate — Integrated Student Campus Assistance Platform
 
 - **Institution** Sahyadri College of Engineering and Management, Adyar, Mangaluru
-- **Course and submission** Tech Sprint 2.0, 19 December 2026 at 7:00 PM IST
 - **Language** JavaScript and JSX in the active Next.js source
 - **Demonstration** Local application with a Firebase emulator target
 
