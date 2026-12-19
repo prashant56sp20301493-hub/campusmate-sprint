@@ -116,24 +116,29 @@ test("Real faculty directory contains zero fabricated cabins, emails, hours, or 
   }
 });
 
-const campusAssetsPresent = fs.existsSync(path.resolve("public", "campus", "master-plan.jpg"));
-if (campusAssetsPresent || process.env.REQUIRE_CAMPUS_ASSETS === "1") {
-  test("All referenced local /campus/... photographs and floor plan images exist on disk", () => {
-    const paths = new Set();
-    for (const b of Object.values(REAL_BUILDINGS)) if (b.photoUrl) paths.add(b.photoUrl);
-    for (const f of Object.values(REAL_FLOORS)) if (f.mapImageUrl) paths.add(f.mapImageUrl);
-    for (const r of Object.values(REAL_ROOMS)) if (r.photoUrl) paths.add(r.photoUrl);
-    paths.add("/campus/master-plan.jpg");
+const campusImagePaths = new Set();
+for (const b of Object.values(REAL_BUILDINGS)) if (b.photoUrl) campusImagePaths.add(b.photoUrl);
+for (const f of Object.values(REAL_FLOORS)) if (f.mapImageUrl) campusImagePaths.add(f.mapImageUrl);
+for (const r of Object.values(REAL_ROOMS)) if (r.photoUrl) campusImagePaths.add(r.photoUrl);
+campusImagePaths.add("/campus/master-plan.jpg");
 
-    for (const rel of paths) {
-      const abs = path.resolve("public", rel.replace(/^\//, ""));
+test("Campus image references use local image paths", () => {
+  for (const rel of campusImagePaths) {
+    assert.match(rel, /^\/campus\/(?:[a-z0-9-]+\/)*[a-z0-9-]+\.jpg$/i);
+  }
+});
+
+const campusAssetsPresent = fs.existsSync(path.resolve("public", "campus", "master-plan.jpg"));
+const skipPrivateAssets = process.argv.includes("--without-private-assets");
+if (process.env.REQUIRE_CAMPUS_ASSETS === "1" || (campusAssetsPresent && !skipPrivateAssets)) {
+  test("All referenced local /campus/... photographs and floor plan images exist on disk", () => {
+    for (const rel of campusImagePaths) {
+      const abs = path.resolve("public", rel.slice(1));
       assert.ok(fs.existsSync(abs), `Missing local asset on disk: ${abs}`);
     }
   });
 } else {
-  console.log(
-    "SKIP: Local /campus/... image existence check (excluded from Git for institutional privacy; set REQUIRE_CAMPUS_ASSETS=1 to enforce locally)."
-  );
+  console.log("SKIP: Private campus image file checks. Set REQUIRE_CAMPUS_ASSETS=1 to require local assets.");
 }
 
 test("Departments & summary counts are internally consistent", () => {
