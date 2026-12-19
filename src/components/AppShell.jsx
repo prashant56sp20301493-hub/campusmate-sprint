@@ -195,7 +195,7 @@ export function AppShell({ user, title, subtitle, children, allowedRoles, }) {
         {/* Top Bar */}
         <header className="sticky top-0 z-30 h-16 bg-white/95 backdrop-blur-md border-b border-slate-200 px-3 sm:px-4 lg:px-6 flex items-center justify-between gap-2 sm:gap-3">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
-            <button type="button" onClick={() => setMobileOpen(true)} aria-label="Open menu" className="lg:hidden p-2 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 shrink-0">
+            <button type="button" onClick={() => setMobileOpen(true)} aria-label="Open menu" aria-expanded={mobileOpen} className="lg:hidden p-2 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 shrink-0">
               <Menu className="w-5 h-5"/>
             </button>
             <div className="lg:hidden shrink-0">
@@ -204,7 +204,7 @@ export function AppShell({ user, title, subtitle, children, allowedRoles, }) {
             <div ref={searchRef} className="relative flex-1 min-w-0 sm:max-w-sm md:max-w-md">
               <div className="flex items-center gap-2 bg-slate-100 hover:bg-slate-100/80 focus-within:bg-white focus-within:ring-2 focus-within:ring-teal-500/30 border border-slate-200 rounded-xl px-2.5 sm:px-3 py-1.5 transition min-w-0">
                 <Search className="w-4 h-4 text-slate-400 shrink-0"/>
-                <input type="search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} onFocus={() => searchResults && setSearchOpen(true)} placeholder="Search rooms, labs, faculty, notes..." className="w-full min-w-0 bg-transparent text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"/>
+                <input type="search" aria-label="Search campus resources" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} onFocus={() => searchResults && setSearchOpen(true)} placeholder="Search rooms, labs, faculty, notes..." className="w-full min-w-0 bg-transparent text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"/>
               </div>
 
               {searchOpen && searchResults && (<div className="absolute left-0 right-0 mt-2 bg-white rounded-2xl shadow-xl border border-slate-200 p-3 max-h-[70vh] overflow-y-auto z-50 space-y-3">
@@ -320,7 +320,7 @@ export function AppShell({ user, title, subtitle, children, allowedRoles, }) {
               <button type="button" onClick={() => {
             setNotifOpen(!notifOpen);
             setSessionOpen(false);
-        }} aria-label="Notifications" className="relative p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 transition">
+        }} aria-label="Notifications" aria-expanded={notifOpen} className="relative p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 transition">
                 <Bell className="w-4 h-4"/>
                 {unreadCount > 0 && (<span className="absolute -top-1 -right-1 h-4 min-w-4 px-1 rounded-full bg-teal-600 text-white text-[10px] font-bold flex items-center justify-center">
                     {unreadCount}
