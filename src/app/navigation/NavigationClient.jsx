@@ -250,7 +250,7 @@ export function NavigationClient({ user }) {
   }
 
   function swapLocations() {
-    if (!fromNodeId && !toNodeId) return;
+    if (!fromNodeId || !toNodeId) return;
     const prevFrom = fromNodeId;
     const prevTo = toNodeId;
     setFromNodeId(prevTo);
@@ -1051,7 +1051,7 @@ export function NavigationClient({ user }) {
                           <button
                             key={`${seg.floorId}-${i}`}
                             type="button"
-                            onClick={() => setSelectedFloorId(seg.floorId)}
+                            onClick={() => {setSelectedFloorId(seg.floorId);resetMapView();}}
                             className={`rounded-md px-2 py-1 text-[10px] font-semibold transition ${
                               activeFloor.floorId === seg.floorId
                                 ? "bg-blue-700 text-white"
