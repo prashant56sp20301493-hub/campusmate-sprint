@@ -365,7 +365,7 @@ export function NavigationClient({ user }) {
     if (!catalog) return [];
     if (!qLower) return catalog.rooms;
     return catalog.rooms.filter((r) =>
-      `${r.roomNumber} ${r.name} ${r.description || ""} ${r.departmentName || ""} ${r.departmentCode || ""} ${r.buildingName}`
+      `${r.roomNumber} ${r.name} ${r.description || ""} ${r.departmentName || ""} ${r.departmentCode || ""} ${r.buildingName} ${r.floorName || ""}`
         .toLowerCase()
         .includes(qLower)
     );
@@ -389,7 +389,7 @@ export function NavigationClient({ user }) {
       if (labBuildingFilter !== "ALL" && l.buildingName !== labBuildingFilter) return false;
       if (
         qLower &&
-        !`${l.name} ${l.roomNumber} ${l.abbreviation} ${l.departmentCode} ${l.buildingName} ${l.floorName} ${l.subjects.join(" ")}`
+        !`${l.name} ${l.roomNumber} ${l.abbreviation} ${l.departmentCode} ${l.buildingName} ${l.floorName} ${(l.subjects || []).join(" ")}`
           .toLowerCase()
           .includes(qLower)
       ) {
