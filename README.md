@@ -1,10 +1,9 @@
 # Campusmate — Integrated Student Campus Assistance Platform
 
-**Institution:** Sahyadri College of Engineering and Management (Adyar, Mangaluru)  
-**Tagline:** *One Campus. One Platform. A Connected Community.*  
-**Course / Submission:** Tech Sprint 2.0 (Deadline: 20 December 2026, 11:59 PM IST)  
-**Language:** **Pure JavaScript / JSX** *(explicitly approved by faculty for this project; zero TypeScript source files)*  
-**Firebase Plan:** Spark Free Plan (`campusmate-sprint-2`, `billingEnabled: false`)
+- **Institution** Sahyadri College of Engineering and Management, Adyar, Mangaluru
+- **Course and submission** Tech Sprint 2.0, 19 December 2026 at 7:00 PM IST
+- **Language** JavaScript and JSX in the active Next.js source
+- **Demonstration** Local application with a Firebase emulator target
 
 ---
 
@@ -13,6 +12,8 @@
 Students, hostelers, day scholars, faculty, and visitors on a large multi-floor campus juggle scattered notices, hard-to-find laboratories and offices, uncoordinated Lost & Found posts, informal hostel errand favors, and disconnected academic tools.
 
 **Campusmate** unifies these workflows into a single responsive web platform powered by **Next.js App Router (JavaScript/JSX)**, **React Context**, **Firebase Authentication**, **Firebase Realtime Database**, **Open-Meteo REST API**, and a **Google Gemini + LangChain.js AI Campus Assistant** — while redirecting official grades/attendance securely to **InPulse** without ever collecting InPulse credentials.
+
+The project helps users find campus destinations, share academic information and manage common student workflows with role-based access.
 
 **Original Inspiration:** Evolved from the team's earlier Community Project concept for Sahyadri campus assistance into a fully migrated, cloud-ready Firebase + AI Sprint 2.0 web platform.
 
@@ -25,7 +26,7 @@ Students, hostelers, day scholars, faculty, and visitors on a large multi-floor 
 - **Academic Resources (`/resources`):** Full RTDB CRUD, filters (branch/semester/type/subject), bookmarks, inline PDF preview (`<iframe>`), **6 bundled original sample PDFs**, atomic download counts, faculty moderation, and safe URL validation (Base64 blocked).
 - **Announcements & Personal Reminders (`/announcements`, `/reminders`):** Staff-only announcement publishing with pinning & per-user read tracking; strict per-UID private reminder CRUD with interactive **monthly calendar view**.
 - **Lost & Found (`/lost-found`):** LOST/FOUND/RESOLVED board, match suggestions, ownership claims, private participant chat (`chat_lf_*`), phone masking, and safety reporting.
-- **6-Floor Corridor-Validated Campus Navigation & Laboratory Finder (`/navigation`):** All 6 Main Building floor plans (incl. Workshop insets) rendered at exact natural aspect ratio, **152 nodes / 360 directed edges** verified over `9,772` sample points (`0` violations), 4 physically stacked staircases, blue corridor polylines with directional arrows, Outdoor Master Plan walkways, and **40 real labs** with Department/Floor/Building/Clear filters.
+- **6-Floor Campus Navigation & Laboratory Finder (`/navigation`):** The Main Building graph contains **152 nodes, 360 directed edges and 40 labs**. Local software checks sampled 9,772 corridor points. Physical accuracy and release permission for map assets require separate verification.
 - **Faculty Directory & Real-Time Availability (`/faculty`, `/faculty-portal`):** Reconciled **156 real faculty (`123` Teaching + `4` Leadership + `29` Supporting)** + 4 isolated demo profiles, mobile `390px` responsive filters, and real-time availability management inside the dedicated **`/faculty-portal`**.
 - **Hostel–Day Scholar Assistance (`/hostel-assistance`):** Voluntary errand requests with `runTransaction()` atomic single-helper lock, safety keyword validator, expense/receipt notes (no real payments), and private chat (`chat_ast_*`).
 - **My Academics — InPulse (`/academics`):** Safe HTTPS redirect to `https://app.inpulse.education/signin` (zero credential or grade storage).
@@ -77,48 +78,32 @@ Campusmate/
 
 ## Setup Instructions
 
-1. Clone the private repository (requires collaborator access):
+1. Use Node.js 24.12 or newer and a JDK supported by the installed Firebase CLI. Install dependencies from the lockfile.
    ```powershell
-   git clone https://github.com/prashant56sp20301493-hub/campusmate-sprint.git
-   cd campusmate-sprint
+   npm ci
    ```
-2. Copy `.env.example` to `.env.local` and configure:
-   - **Firebase Configuration:** Add all 7 `NEXT_PUBLIC_FIREBASE_*` keys for `campusmate-sprint-2` (or your own Spark test project).
-   - **Gemini & LangChain Configuration:** Obtain a free-tier API key from Google AI Studio and set `GEMINI_API_KEY` (server-side only — never prefix with `NEXT_PUBLIC_`) and `GEMINI_MODEL=gemini-3.5-flash-lite`.
-   - **Never commit `.env.local` or service-account JSON keys.**
-3. Install dependencies:
-   ```powershell
-   npm install
-   ```
-4. Run development server:
+2. Copy `.env.example` to `.env.local` and use Firebase Web SDK values for your authorized target. For an isolated fixture, follow the [local emulator setup](docs/FINAL-PRESENTATION-AND-DEMO.md#local-preflight). Keep local environment files out of Git.
+3. To enable the live assistant, set the server-side `GEMINI_API_KEY` in `.env.local` and optionally set `GEMINI_MODEL`. The LangChain adapter uses those variables through the server route, without a separate LangChain key.
+4. Run the development server and open `http://localhost:3000`. If the port is occupied, use the URL printed by Next.js.
    ```powershell
    npm run dev
    ```
-   Open `http://localhost:3000`.
-5. Production build & start:
+5. For a local production-build check, run the following.
    ```powershell
    npm run lint
    npm run build
    npm run start
    ```
-6. **Firebase Local Emulator Suite (Isolated Testing):**
-   Requires Java 21+ (e.g., Eclipse Temurin OpenJDK 21). Always run rules/emulator tests against the isolated `demo-campusmate` namespace (never live production data):
+6. Run the applicable local checks.
    ```powershell
-   # Security rules suite (12/12)
-   npx firebase emulators:exec --project demo-campusmate --only database "npm run test:rules"
-
-   # Full Auth + RTDB emulator E2E (Playwright)
-   npx firebase emulators:exec --project demo-campusmate --only auth,database "node tests/e2e-emulator.mjs"
-   ```
-7. Other automated test suites:
-   ```powershell
-   npm run test:nav        # Walkable corridor geometry (8/8)
-   npm run test:campus     # Real 6-floor Sahyadri data (7/7; skips local /campus/ check when excluded from Git)
-   npm run test:assistant  # Gemini AI security & grounding (7/7)
-   node tests/demo-isolation-and-roles.test.mjs  # Demo isolation (6/6)
+   npm run test:nav
+   npm run test:campus
+   npm run test:assistant
+   node tests/demo-isolation-and-roles.test.mjs
+   npx --no-install firebase emulators:exec --project demo-campusmate --only database "npm run test:rules"
    ```
 
-> **Note on Excluded Campus Images:** `public/campus/` photographs and floor plans are excluded in `.gitignore` for institutional privacy. On a fresh clone, `/navigation` automatically renders a labelled **Schematic Mode** fallback while keeping corridor routing, markers, and coordinates active.
+For browser prerequisites, asset constraints, actual check results and outstanding live checks, see the [test report](docs/CODEX-TEST-REPORT.md) and [execution status](docs/SPRINT-EXECUTION-STATUS.md).
 
 ---
 
@@ -138,36 +123,21 @@ Campusmate/
 - **Design System:** [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md)
 - **Wireframes (Retrospective):** [WIREFRAME/Campusmate-Wireframes-Combined.pdf](WIREFRAME/Campusmate-Wireframes-Combined.pdf) + 14 editable `.excalidraw` files
 - **Official 50-Mark Performance Report:** [docs/TECH-SPRINT-2-PERFORMANCE-REPORT.md](docs/TECH-SPRINT-2-PERFORMANCE-REPORT.md)
-- **Feature Audit (`93.6%` strict / `96.8%` weighted, `0` missing software features):** [docs/FINAL-FEATURE-INVENTORY.md](docs/FINAL-FEATURE-INVENTORY.md)
+- **Feature audit and historical baseline** [Current inventory](docs/CODEX-FEATURE-INVENTORY.md) · [Phase 10C snapshot](docs/FINAL-FEATURE-INVENTORY.md)
 - **GitHub Issues & Board Plan:** [docs/GITHUB-ISSUES-AND-BOARD.md](docs/GITHUB-ISSUES-AND-BOARD.md)
 - **Onsite Verification Checklist:** [docs/ONSITE-VERIFICATION-CHECKLIST.md](docs/ONSITE-VERIFICATION-CHECKLIST.md)
 - **Live Presentation & Demo Guide:** [docs/FINAL-PRESENTATION-AND-DEMO.md](docs/FINAL-PRESENTATION-AND-DEMO.md)
-- **Screenshots:** `phase10b-*.png` & `phase10c-*.png` verified desktop + mobile views across all modules.
+- **Submission evidence** [Submission report](docs/FINAL-SUBMISSION-REPORT.md) · [Contribution report](docs/TEAM-CONTRIBUTIONS.md)
 
-### Team Members & Repository
-- **Prashant** (`@prashant56sp20301493-hub`) — Repository Owner
-- **Nagaraj M Pai** (`@NagarajPai21`) — Collaborator
-- **Kavan** (`@Kavan111`) — Collaborator
-- **GitHub Repository (Private):** `https://github.com/prashant56sp20301493-hub/campusmate-sprint.git`
-- **Live Deployment (Vercel):** *(Pending final team approval & Firebase Authorized Domain setup)*
+## Team and repository
 
-### Contribution Workflow
-1. Always sync `main` before starting new work:
-   ```powershell
-   git checkout main
-   git pull origin main
-   ```
-2. Create a descriptive feature branch per task (never commit directly to `main`):
-   ```powershell
-   git checkout -b feat/<short-task-name>
-   ```
-3. Make genuine, incremental commits using your own GitHub-linked email, push your branch, and open a Pull Request into `main`:
-   ```powershell
-   git add <specific-files>
-   git commit -m "feat: <concise description>"
-   git push -u origin feat/<short-task-name>
-   ```
-4. Never commit `.env.local`, API keys, service-account keys, database backups, or unauthorized campus images. Run `npm run lint` and `npm run build` before opening a PR.
+| Member | GitHub | Personal branch | Responsibility |
+| --- | --- | --- | --- |
+| Prashant | prashant56sp20301493-hub | `prashant` | Firebase, roles, RTDB, CI and final integration |
+| Nagaraj | NagarajPai21 | `nagaraj` | Navigation, maps, faculty, academic resources and interface |
+| Kavan | Kavan111 | `kavan` | Gemini, LangChain, Open-Meteo, student workflows and regression |
+
+The authorized shared repository is [Campusmate](https://github.com/prashant56sp20301493-hub/Campusmate). Use personal branches for independent work and reviewed pull requests into `main`. Verified repository and Project links belong in the [execution status](docs/SPRINT-EXECUTION-STATUS.md). The [contribution guide](CONTRIBUTING.md) covers setup, verification and reviews.
 
 ---
 
